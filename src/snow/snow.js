@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import Particle from './particle.js';
-import {SIZE, HEIGHT, OFFSETX, OFFSETZ, SNOW} from '../const.js'
+import { CONFIG } from '../Config.js';
 
 //
 
@@ -22,19 +22,23 @@ export default class Snow extends THREE.Points {
 
     initGeometry() {
 
+        const { count, size, offsetX, offsetZ, rangeY, randRange } = CONFIG.snow;
+        const mountainSize = CONFIG.mountain.size;
+        const mountainHeight = CONFIG.mountain.height;
+
         let geometry = new THREE.BufferGeometry();
 
-        var position = new Float32Array(SNOW.numberOfParticles * 3);
-        var rands = new Float32Array(SNOW.numberOfParticles);
+        var position = new Float32Array(count * 3);
+        var rands = new Float32Array(count);
     
         var x, y, z, particle;
     
-        for (let i = 0 ; i < SNOW.numberOfParticles ; i++) {
+        for (let i = 0 ; i < count ; i++) {
             // x y z
     
-            x = this.getRandomRange((-SIZE/2) - (OFFSETX / 2), (SIZE/2) + (OFFSETX / 2));
-            y = this.getRandomRange(0.2, HEIGHT);
-            z = this.getRandomRange((-SIZE/2) - (OFFSETZ / 2), (SIZE/2) + (OFFSETZ / 2));
+            x = this.getRandomRange((-mountainSize/2) - (offsetX / 2), (mountainSize/2) + (offsetX / 2));
+            y = this.getRandomRange(rangeY.min, rangeY.max); // Was 0.2, HEIGHT in old code. Config uses max=2.5 which is HEIGHT.
+            z = this.getRandomRange((-mountainSize/2) - (offsetZ / 2), (mountainSize/2) + (offsetZ / 2));
     
             position[i * 3] = x;
             position[(i * 3) + 1] = y;
@@ -44,7 +48,7 @@ export default class Snow extends THREE.Points {
             
             this.particles.push(particle);
     
-            rands[i] = this.getRandomRange(2, 4);
+            rands[i] = this.getRandomRange(randRange.min, randRange.max);
         };
     
         geometry.setAttribute(
@@ -68,7 +72,7 @@ export default class Snow extends THREE.Points {
             fragmentShader: fragment,
             uniforms: {
                 u_time: { value: 0 },
-                size_multiplier: { value: SNOW.snowSize }
+                size_multiplier: { value: CONFIG.snow.size.value }
             }
         });
 
@@ -79,6 +83,7 @@ export default class Snow extends THREE.Points {
     update(delta) {
 
         this.material.uniforms.u_time.value += delta;
+        this.material.uniforms.size_multiplier.value = CONFIG.snow.size.value;
 
         var particle;
         for (let i = 0 ; i < this.particles.length ; i++) {
@@ -96,4 +101,3 @@ export default class Snow extends THREE.Points {
         return Math.random() * (max - min) + min;
     }
 }
-
