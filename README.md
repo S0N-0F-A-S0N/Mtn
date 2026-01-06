@@ -1,24 +1,63 @@
-# Mountain 🏔
+# Mountain
 
-![Mountain](https://user-images.githubusercontent.com/48356710/141651951-d8abea43-6987-4604-b241-77397d067667.png)
+Three.js Procedural Mountain
 
-## Live Demo
-- https://robertolovece.github.io/Mountain/
+![Mountain](./src/mountain.png)
 
-## Overview
+## Description
 
-- The mountain is procedurally generated using Fractional Brownian motion (https://en.wikipedia.org/wiki/Fractional_Brownian_motion) inside a vertex shader of a flat plane.
-- Due to the high amount of polygon to achieve a realistic product, it will have trouble running on low-end/older phones or computers.
-- Because of the way the snow is generated on the terrain, moving the camera changes the position/effect of the snow.
+A procedural mountain generation experiment using Three.js and shaders.
 
-## Instructions
+## Setup
 
-- You can use the GUI to configure both the snow on the mountain as well as the snow fall and fog effect. 
-- The project also has Three.js OrbitControls to allow movement of the camera by dragging.
+### Development
 
-## Installation
-__Requires npm (https://www.npmjs.com/)__
+To run the development server:
 
-- __Install__ - npm i
+```bash
+npm install
+npm start
+```
 
-- __Run__ - npm run start
+### Build
+
+To build the project:
+
+```bash
+npm run build
+```
+
+This will generate the distribution files in `dist/`.
+
+## Importing via CDN
+
+To use this project (or parts of it) via CDN, you can use jsdelivr.
+
+Example setup:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mountain Demo</title>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.182.0/examples/jsm/"
+}}</script>
+</head>
+<body>
+<div id="canvas"></div>
+<script type="module">
+  // Example importing the bundle if hosted on GitHub via jsdelivr
+  // Replace 'Author/repo' with actual path
+  import 'https://cdn.jsdelivr.net/gh/Author/repo@latest/dist/index.bundle.min.js';
+</script>
+</body>
+</html>
+```
+
+## Configuration
+
+All tweakable parameters are located in `src/Config.js`. The UI is automatically generated from this configuration.

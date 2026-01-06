@@ -29,6 +29,7 @@
     "controls-state": "^2.0.0",
     "gh-pages": "^3.2.3",
     "normalize.css": "^8.0.1",
-    "three": "^0.131.3"
+    "three": "^0.131.3",
+    "tweakpane": "^4.0.5"
   }
 }

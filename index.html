@@ -1,17 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Mountain</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="X-UA-Compatible" content="ie=edge">
+<title>Mountain</title>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.182.0/examples/jsm/"
+}}</script>
 </head>
-
 <body>
-    <div id="canvas">
-        
-    </div>
+<div id="canvas"></div>
+<!-- The bundle will be injected by Webpack or we can add it manually if we want to follow the 'GOOD' example strictly
+     but since we use HtmlWebpackPlugin, it injects it.
+     However, HtmlWebpackPlugin might not know about the importmap logic if not configured carefully.
+     But we set scriptLoading: 'module', so it should inject <script type="module" src="index.bundle.js"></script>.
+-->
 </body>
-
 </html>

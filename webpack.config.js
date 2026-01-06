@@ -7,19 +7,30 @@ module.exports = {
 
   	entry: {
 		index: './index.js',
-		//print: './src/print.js',
  	},
  	output: {
 		filename: '[name].bundle.js',
 		path: path.resolve(__dirname, 'dist'),
 		clean: true,
+        // Ensure the bundle is compatible with <script type="module"> and importmap
+        module: true,
+        environment: { module: true },
  	},
+    experiments: {
+        outputModule: true,
+    },
+    externalsType: 'module',
+    externals: {
+        three: 'three',
+        'three/addons/': 'three/addons/'
+    },
 
  	plugins: [
 		new HtmlWebpackPlugin({
 		  template: './index.html',
 		  favicon: './src/mountain.png',
-		  inject: true,
+		  inject: 'body',
+          scriptLoading: 'blocking', // Use blocking, then replace in output if needed, but since we output module, we need type="module"
 		  chunks: ['index'],
 		  filename: 'index.html'
 		}),

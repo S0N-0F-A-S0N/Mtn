@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-import {SIZE, RESOLUTIONX, RESOLUTIONZ, FOGPARAMS, SNOW, MOUNTAINROUGHNESS} from '../const.js';
+import { CONFIG } from '../Config.js';
 import { fogParsVert, fogVert, fogParsFrag, fogFrag } from '../fog/shader/fogShader.js';
 
 //
@@ -19,32 +19,33 @@ export default class Mountain extends THREE.Mesh {
         this.geometry = this.initGeometry();
         this.material = this.initMaterial(textures);
 
-        this.castShadows = true;
-        this.recieveShadows = true;
+        this.castShadow = true;
+        this.receiveShadow = true;
 
-        this.rotation.set(-Math.PI / 2, 0, 0);
-        this.scale.set(1.2, 1.2, 2.);
+        const { rotation, scale } = CONFIG.mountain;
+        this.rotation.set(rotation.x, rotation.y, rotation.z);
+        this.scale.set(scale.x, scale.y, scale.z);
 
     }
 
     //
 
     initGeometry() {
-
-        let geometry = new THREE.PlaneBufferGeometry(SIZE, SIZE, RESOLUTIONX, RESOLUTIONZ);
-
+        const { size, resolutionX, resolutionZ } = CONFIG.mountain;
+        let geometry = new THREE.PlaneBufferGeometry(size, size, resolutionX, resolutionZ);
         return geometry;
     }
 
     //
 
     initMaterial(textures) {
+        const { roughness } = CONFIG.mountain;
 
         // rock, rockAO, rockHeight, rockNormal, rockRoughness 
         let material = new THREE.MeshStandardMaterial({
             // wireframe: true,
             side: THREE.FrontSide,
-            roughness: MOUNTAINROUGHNESS,
+            roughness: roughness,
             map: textures.rock,
             aoMap: textures.rockAO,
             displacementMap: textures.rockHeight,
@@ -56,11 +57,14 @@ export default class Mountain extends THREE.Mesh {
     
             // console.log(shader.vertexShader)
 
+            const { size, resolutionX } = CONFIG.mountain;
+            const { fog, snow } = CONFIG.scene; // Wait, snow is top level in CONFIG
+
             // fbm
     
             // uniforms
-            shader.uniforms.size = { value: SIZE };
-            shader.uniforms.resolution = { value: RESOLUTIONX }; // does fact both aspects of RESOLUTION
+            shader.uniforms.size = { value: size };
+            shader.uniforms.resolution = { value: resolutionX }; // does fact both aspects of RESOLUTION
             shader.vertexShader = (
                 'uniform float size;\n' + 
                 'uniform float resolution;\n' + 
@@ -101,15 +105,17 @@ export default class Mountain extends THREE.Mesh {
                 fogFrag
             );
     
-            shader.uniforms.fogNearColor = { value: new THREE.Color( FOGPARAMS.fogNearColor ) };
-            shader.uniforms.fogNoiseFreq = { value: FOGPARAMS.fogNoiseFreq };
-            shader.uniforms.fogNoiseSpeed = { value: FOGPARAMS.fogNoiseSpeed };
-            shader.uniforms.fogNoiseImpact = { value: FOGPARAMS.fogNoiseImpact };
+            const fogConfig = CONFIG.scene.fog;
+
+            shader.uniforms.fogNearColor = { value: new THREE.Color( fogConfig.nearColor.value ) };
+            shader.uniforms.fogNoiseFreq = { value: fogConfig.noiseFreq.value };
+            shader.uniforms.fogNoiseSpeed = { value: fogConfig.noiseSpeed.value };
+            shader.uniforms.fogNoiseImpact = { value: fogConfig.noiseImpact.value };
             shader.uniforms.time = { value: 0 };
 
             // snow
             
-            shader.uniforms.snowCoverage = { value: SNOW.snowCoverage };
+            shader.uniforms.snowCoverage = { value: CONFIG.snow.coverage.value };
             shader.uniforms.snowTexture = { type: "t", value: textures.snow };
     
             shader.fragmentShader = (
@@ -136,6 +142,19 @@ export default class Mountain extends THREE.Mesh {
     update(deltaTime) {
         if (this.terrainShader) {
             this.terrainShader.uniforms.time.value += deltaTime;
+
+            // Sync with Config
+            const fogConfig = CONFIG.scene.fog;
+            this.terrainShader.uniforms.fogNoiseFreq.value = fogConfig.noiseFreq.value;
+            this.terrainShader.uniforms.fogNoiseSpeed.value = fogConfig.noiseSpeed.value;
+            this.terrainShader.uniforms.fogNoiseImpact.value = fogConfig.noiseImpact.value;
+
+            // Check if color string changed and update color object if needed?
+            // Better to handle color update via onChange callback in index.js to avoid parsing color every frame.
+            // But we need to update uniforms.
+
+            // For snow coverage
+            this.terrainShader.uniforms.snowCoverage.value = CONFIG.snow.coverage.value;
         }
     }
 }
